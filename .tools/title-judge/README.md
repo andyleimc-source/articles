@@ -1,23 +1,18 @@
-# title-judge — promptfoo 标题生成 + 自评打分
+# title-judge — 零成本标题生成 + 自评打分
+
+> 2026-11-21 决策更新：取消付费 DeepSeek API 与 `promptfoo` 依赖，改为零额外费用的本地 `agy -p` / 当前 CLI 会话直跑。
 
 ## 用法
 
 ```bash
-export DEEPSEEK_API_KEY=sk-xxx
-cd .tools/title-judge
-# 1. 把要测的文章 article.md 内容塞进 build_config.py 的 sources 字典
-python3 build_config.py
-# 2. 跑评分
-promptfoo eval --no-cache
-# 3. 看 web 报表
-promptfoo view
+# 直接调 agy CLI（吃订阅额度，不花钱）
+python3 .tools/title-judge/judge.py editing/<slug>/article.v2.md
+
+# 若已在 agy/Claude 会话中，可只组装 prompt 由当前会话直接打分
+python3 .tools/title-judge/judge.py editing/<slug>/article.v2.md --print-prompt
 ```
 
 ## 文件
-- `prompt.txt` — 含爆款 DNA few-shot 的 system prompt。**注意：不要用 `---` 分隔段，会被 promptfoo 当作多 prompt 切开。**
-- `promptfooconfig.yaml` — 文章内联，由 `build_config.py` 生成
-- `build_config.py` — 从 `published/*/article.md` 抽内容塞进 config
-
-## 已知坑
-- promptfoo 把 .txt 里的 `---` 当 prompt 分隔符（→ 9 个结果而不是 3 个）。用 `═══` 之类替代
-- vars 里 `file://` 不展开成文件内容（至少 0.121 不行），必须内联
+- `prompt.txt` — 含爆款 DNA few-shot 的评分提示词模板
+- `judge.py` — 清洗文章（剥离 H1 与图片标签）并调用 `agy -p` 评分
+- `build_config.py` / `promptfooconfig.yaml` — 历史 DeepSeek/promptfoo 配置留档（已停用）
